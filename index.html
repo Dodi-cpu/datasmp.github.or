@@ -974,9 +974,17 @@
         }
       });
 
-      if (filledCount === 0) {
+if (filledCount === 0) {
         showToast("Silakan isi minimal satu kolom yang kosong sebelum menyimpan.", "error");
         return;
+      }
+
+      const remainingEmpty = inputs.length - filledCount;
+      if (remainingEmpty > 0) {
+        const lanjutSimpan = confirm(
+          `Baru ${filledCount} kolom yang diisi dan masih ada ${remainingEmpty} kolom kosong. Tetap simpan sekarang?`
+        );
+        if (!lanjutSimpan) return;
       }
 
       const saveBtn = document.getElementById("btn-save-student");
