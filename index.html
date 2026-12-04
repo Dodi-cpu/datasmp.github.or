@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Pencarian & Pelengkapan Data Siswa - SMP Siliwangi Mandiri</title>
+  <title>Portal Pencarian & Pelengkapan Data Siswa - SMPS Siliwangi Mandiri</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -188,7 +188,7 @@
         </div>
         <h2 class="text-xl font-bold text-slate-900">Login Administrator</h2>
         <p class="text-xs text-slate-500 mt-1 mb-6">
-          Masuk untuk mengunggah database MS Excel (<code>.xlsx</code>) atau mengunduh hasil pembaruan data siswa.
+          Masuk untuk mengunggah database MS Excel (<code>.xlsx</code>), menghapus data, atau mengunduh hasil pembaruan data siswa.
         </p>
         <form onsubmit="handleAdminLogin(event)" class="space-y-4">
           <div>
@@ -200,7 +200,7 @@
               placeholder="Masukkan password admin..."
               class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-sm"
             />
-            <p class="text-[11px] text-slate-400 mt-1.5">Password default: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">bujanglapuk</code> (dapat diubah di kode HTML)</p>
+            <p class="text-[11px] text-slate-400 mt-1.5">Password default: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">kuncensiliwangi</code> (dapat diubah di kode HTML)</p>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
             Masuk ke Dashboard Admin
@@ -215,7 +215,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 class="text-xl font-bold text-slate-900">Dashboard Manajemen Data Siswa</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Kelola import/export database MS Excel dan pantau kelengkapan pengisian siswa.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola import/export database MS Excel, hapus baris siswa, dan pantau kelengkapan pengisian.</p>
           </div>
           <button onclick="logoutAdmin()" class="self-start sm:self-auto px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
             Keluar (Logout)
@@ -264,7 +264,7 @@
               <button onclick="downloadExcelTemplate()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                 📥 Download Contoh Template Excel
               </button>
-              <button onclick="resetToSampleData()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+              <button onclick="resetToSampleData()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
                 🔄 Reset ke Data Contoh
               </button>
             </div>
@@ -311,18 +311,33 @@
         <!-- Tabel Preview Database di Admin -->
         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h3 class="font-bold text-slate-900 text-sm">Pratinjau Seluruh Database Siswa</h3>
-            <input 
-              type="text" 
-              id="admin-table-filter" 
-              oninput="renderAdminTable()" 
-              placeholder="Filter tabel..." 
-              class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600"
-            />
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Pratinjau Seluruh Database Siswa</h3>
+              <p class="text-[11px] text-slate-500">Klik tombol <strong>Hapus</strong> pada kolom Aksi untuk menghapus baris siswa tertentu.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input 
+                type="text" 
+                id="admin-table-filter" 
+                oninput="renderAdminTable()" 
+                placeholder="Filter nama / NISN / kelas..." 
+                class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600"
+              />
+              <button 
+                type="button"
+                onclick="deleteAllStudents()" 
+                class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-xs font-semibold transition flex items-center gap-1"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Kosongkan Semua
+              </button>
+            </div>
           </div>
           <div class="overflow-x-auto max-h-[420px]">
             <table class="w-full text-left border-collapse text-xs">
-              <thead id="admin-table-head" class="bg-slate-50 text-slate-600 uppercase font-bold sticky top-0 border-b border-slate-200"></thead>
+              <thead id="admin-table-head" class="bg-slate-50 text-slate-600 uppercase font-bold sticky top-0 border-b border-slate-200 z-10"></thead>
               <tbody id="admin-table-body" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
@@ -584,7 +599,6 @@
         wrapper.className = "flex flex-col";
 
         if (empty) {
-          // Kolom Kosong -> Siswa BISA mengisi
           wrapper.innerHTML = `
             <label class="flex items-center justify-between text-xs font-bold text-amber-900 mb-1.5">
               <span>${escapeHtml(key)}</span>
@@ -598,7 +612,6 @@
             />
           `;
         } else {
-          // Kolom Sudah Terisi -> TERKUNCI (Read-only)
           wrapper.innerHTML = `
             <label class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
               <span>${escapeHtml(key)}</span>
@@ -644,7 +657,6 @@
         const key = input.getAttribute("data-field-key");
         const newVal = input.value.trim();
         if (newVal !== "") {
-          // Pastikan hanya kolom yang sebelumnya kosong yang diisi
           if (isCellEmpty(studentDB[selectedStudentIndex][key])) {
             studentDB[selectedStudentIndex][key] = newVal;
             filledCount++;
@@ -659,7 +671,6 @@
 
       saveDatabase();
 
-      // Kirim ke Webhook Google Sheets jika Admin mengaturnya
       const webhookUrl = localStorage.getItem(WEBHOOK_KEY);
       if (webhookUrl) {
         try {
@@ -675,7 +686,7 @@
       }
 
       showToast(`Berhasil! ${filledCount} kolom data baru telah disimpan & dikunci.`, "success");
-      selectStudent(selectedStudentIndex); // Render ulang agar kolom yang baru diisi langsung terkunci
+      selectStudent(selectedStudentIndex);
     }
 
     // ==================== PANEL ADMIN & EXCEL ====================
@@ -713,7 +724,6 @@
           const firstSheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[firstSheetName];
 
-          // raw: false menjaga angka panjang seperti NIK/NISN agar tidak jadi format ilmiah
           const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
 
           if (!jsonRows || jsonRows.length === 0) {
@@ -766,13 +776,14 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Data_Siswa_Terupdate");
       const dateStr = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `Database_Siswa_SMP_Siliwangi_Mandiri_${dateStr}.xlsx`);
+      XLSX.writeFile(wb, `Database_Siswa_SMPS_Siliwangi_Mandiri_${dateStr}.xlsx`);
       showToast("File MS Excel terbaru berhasil diunduh!", "success");
     }
 
     function resetToSampleData() {
       if (confirm("Kembalikan database ke data contoh awal? Data saat ini akan diganti.")) {
         studentDB = [...SAMPLE_DATA];
+        closeStudentDetail();
         saveDatabase();
         showToast("Database berhasil direset ke data contoh.", "info");
       }
@@ -784,6 +795,39 @@
       showToast(url ? "URL Webhook tersimpan!" : "URL Webhook dihapus.", "success");
     }
 
+    // Hapus 1 Baris Data Siswa
+    function deleteStudentRow(index) {
+      const student = studentDB[index];
+      if (!student) return;
+      const { nameKey } = getPrimaryKeys(student);
+      const studentName = student[nameKey] || `Baris #${index + 1}`;
+
+      if (confirm(`Yakin ingin menghapus data siswa "${studentName}"?`)) {
+        studentDB.splice(index, 1);
+        if (selectedStudentIndex === index) {
+          closeStudentDetail();
+        } else if (selectedStudentIndex !== null && selectedStudentIndex > index) {
+          selectedStudentIndex--;
+        }
+        saveDatabase();
+        showToast(`Data siswa "${studentName}" berhasil dihapus.`, "info");
+      }
+    }
+
+    // Hapus Seluruh Data Siswa
+    function deleteAllStudents() {
+      if (studentDB.length === 0) {
+        showToast("Database sudah kosong.", "error");
+        return;
+      }
+      if (confirm(`PERINGATAN: Yakin ingin menghapus SELURUH (${studentDB.length}) data siswa?`)) {
+        studentDB = [];
+        closeStudentDetail();
+        saveDatabase();
+        showToast("Seluruh data siswa berhasil dikosongkan.", "info");
+      }
+    }
+
     // Render Tabel Pratinjau Admin
     function renderAdminTable() {
       const thead = document.getElementById("admin-table-head");
@@ -792,7 +836,7 @@
 
       if (studentDB.length === 0) {
         thead.innerHTML = "";
-        tbody.innerHTML = `<tr><td class="p-6 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
+        tbody.innerHTML = `<tr><td class="p-8 text-center text-slate-400">Belum ada data siswa. Silakan upload file MS Excel.</td></tr>`;
         return;
       }
 
@@ -800,24 +844,45 @@
       thead.innerHTML = `
         <tr>
           <th class="px-4 py-3">No</th>
+          <th class="px-4 py-3">Aksi</th>
           <th class="px-4 py-3">Status</th>
           ${headers.map(h => `<th class="px-4 py-3 whitespace-nowrap">${escapeHtml(h)}</th>`).join("")}
         </tr>
       `;
 
-      const filtered = studentDB.filter(row =>
+      // Simpan originalIndex agar penghapusan tetap akurat meskipun tabel sedang difilter
+      const indexedRows = studentDB.map((row, originalIndex) => ({ row, originalIndex }));
+      const filtered = indexedRows.filter(({ row }) =>
         Object.values(row).some(val => String(val).toLowerCase().includes(filterText))
       );
 
-      tbody.innerHTML = filtered.map((row, idx) => {
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${headers.length + 3}" class="p-6 text-center text-slate-400">Tidak ada data yang cocok dengan filter pencarian.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ row, originalIndex }, idx) => {
         const emptyCount = countEmptyFields(row);
         const statusBadge = emptyCount === 0
           ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 whitespace-nowrap">Lengkap</span>`
           : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 whitespace-nowrap">Kurang ${emptyCount}</span>`;
 
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="hover:bg-slate-50 transition-colors">
             <td class="px-4 py-2.5 text-slate-400">${idx + 1}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap">
+              <button 
+                type="button" 
+                onclick="deleteStudentRow(${originalIndex})" 
+                title="Hapus baris siswa ini"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 font-semibold text-[11px] transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Hapus
+              </button>
+            </td>
             <td class="px-4 py-2.5">${statusBadge}</td>
             ${headers.map(h => {
               const val = row[h];
