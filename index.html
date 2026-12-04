@@ -117,12 +117,17 @@
           <div id="search-results-list" class="mt-3 divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm hidden"></div>
         </div>
 
-        <!-- Ringkasan Jumlah Data Tersedia -->
+        <!-- Ringkasan Jumlah Data & Status Sinkronisasi Excel -->
         <div class="max-w-2xl mx-auto mt-4 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
-          <span id="student-db-counter">Memuat database siswa...</span>
-          <span class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full font-medium">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Data Terisi Otomatis Terkunci
+          <div class="flex items-center gap-2">
+            <span id="student-db-counter">Memuat database MS Excel...</span>
+            <button onclick="loadDatabase(true)" title="Muat ulang data terbaru dari Excel GitHub" class="text-blue-600 hover:underline font-semibold">
+              ↻ Refresh
+            </button>
+          </div>
+          <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full font-medium">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            Menghubungkan ke Excel...
           </span>
         </div>
       </div>
@@ -165,11 +170,11 @@
             <p class="text-xs text-slate-500">
               Pastikan data yang Anda ketik sudah sesuai dengan Kartu Keluarga (KK) / Akta Kelahiran.
             </p>
-            <button type="submit" id="btn-save-student" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+            <button type="submit" id="btn-save-student" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
-              Simpan Data Kosong
+              <span>Simpan Data Kosong</span>
             </button>
           </div>
         </form>
@@ -188,7 +193,7 @@
         </div>
         <h2 class="text-xl font-bold text-slate-900">Login Administrator</h2>
         <p class="text-xs text-slate-500 mt-1 mb-6">
-          Masuk untuk mengunggah database MS Excel (<code>.xlsx</code>), menghapus data, atau mengunduh hasil pembaruan data siswa.
+          Masuk untuk mengatur sinkronisasi MS Excel di GitHub, mengunggah file <code>.xlsx</code>, menghapus data, atau mengunduh hasil pembaruan.
         </p>
         <form onsubmit="handleAdminLogin(event)" class="space-y-4">
           <div>
@@ -200,7 +205,6 @@
               placeholder="Masukkan password admin..."
               class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-sm"
             />
-            <p class="text-[11px] text-slate-400 mt-1.5">Password default: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">kuncensiliwangi</code> (dapat diubah di kode HTML)</p>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
             Masuk ke Dashboard Admin
@@ -214,12 +218,17 @@
         <!-- Top Bar Admin -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 class="text-xl font-bold text-slate-900">Dashboard Manajemen Data Siswa</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Kelola import/export database MS Excel, hapus baris siswa, dan pantau kelengkapan pengisian.</p>
+            <h2 class="text-xl font-bold text-slate-900">Dashboard Manajemen MS Excel & GitHub</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola sinkronisasi file MS Excel di GitHub, hapus baris siswa, dan pantau kelengkapan pengisian.</p>
           </div>
-          <button onclick="logoutAdmin()" class="self-start sm:self-auto px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
-            Keluar (Logout)
-          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="loadDatabase(true)" class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
+              ↻ Tarik Ulang dari GitHub
+            </button>
+            <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+              Keluar (Logout)
+            </button>
+          </div>
         </div>
 
         <!-- Statistik Ringkas -->
@@ -235,6 +244,51 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-5">
             <p class="text-xs font-semibold text-amber-600 uppercase">Masih Ada Kolom Kosong</p>
             <p id="stat-incomplete" class="text-3xl font-extrabold text-amber-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Konfigurasi Koneksi GitHub Excel -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-slate-900">Pengaturan Koneksi File MS Excel di GitHub</h3>
+              <p class="text-xs text-slate-500">Hubungkan repository GitHub agar website membaca dan memperbarui file <code>.xlsx</code> secara langsung.</p>
+            </div>
+            <span id="admin-gh-badge" class="self-start text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+              Status: Belum Dikonfigurasi
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Username GitHub</label>
+              <input type="text" id="gh-owner" placeholder="username github" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Repository</label>
+              <input type="text" id="gh-repo" placeholder="nama repository" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Branch</label>
+              <input type="text" id="gh-branch" value="main" placeholder="main" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama File Excel</label>
+              <input type="text" id="gh-filepath" placeholder="NamaFileExcel.xlsx" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Token GitHub (Opsional)</label>
+              <input type="password" id="gh-token" placeholder="github_pat_..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-blue-600" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p class="text-[11px] text-slate-500">
+              Untuk perangkat ini saja: simpan di sini. Agar otomatis aktif di semua HP siswa, isi juga <code>GITHUB_CONFIG</code> di dalam file <code>index.html</code>.
+            </p>
+            <button onclick="saveGithubSettings()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              Simpan & Uji Koneksi GitHub
+            </button>
           </div>
         </div>
 
@@ -264,47 +318,26 @@
               <button onclick="downloadExcelTemplate()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                 📥 Download Contoh Template Excel
               </button>
-              <button onclick="resetToSampleData()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
-                🔄 Reset ke Data Contoh
-              </button>
             </div>
           </div>
 
-          <!-- Export & Pengaturan Sync -->
+          <!-- Export Hasil -->
           <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-900">2. Export Hasil & Sinkronisasi Cloud</h3>
+                <h3 class="font-bold text-slate-900">2. Export Hasil Database Terbaru</h3>
                 <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Backup Data</span>
               </div>
               <p class="text-xs text-slate-500 leading-relaxed">
                 Unduh seluruh database terbaru (termasuk data yang baru dilengkapi oleh siswa) kembali menjadi file <strong>MS Excel (.xlsx)</strong> yang siap diimpor ke Dapodik atau arsip sekolah.
               </p>
-              <button onclick="exportDatabaseToExcel()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                Download Database Terbaru (.xlsx)
-              </button>
             </div>
-
-            <!-- Opsional Webhook Google Apps Script -->
-            <div class="pt-4 border-t border-slate-100">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">
-                URL Webhook Google Sheets (Opsional untuk Multi-Perangkat)
-              </label>
-              <div class="flex gap-2">
-                <input 
-                  type="url" 
-                  id="webhook-url-input" 
-                  placeholder="https://script.google.com/macros/s/.../exec"
-                  class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-blue-600"
-                />
-                <button onclick="saveWebhookUrl()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
-                  Simpan
-                </button>
-              </div>
-            </div>
+            <button onclick="exportDatabaseToExcel()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download Database Terbaru (.xlsx)
+            </button>
           </div>
         </div>
 
@@ -358,63 +391,271 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // Konfigurasi Password Admin (Silakan ubah sesuai kebutuhan)
-    const ADMIN_PASSWORD = "admin123";
-    const STORAGE_KEY = "SMP_siliwangi_student_db_v1";
-    const WEBHOOK_KEY = "SMP_siliwangi_webhook_url";
+    // ================== PENGATURAN UTAMA (ISI BAGIAN INI) ==================
+    const ADMIN_PASSWORD = "kuncensiliwangi";
 
-    // Data Contoh Awal (Akan langsung ter-replace saat Admin upload file Excel)
+    const GITHUB_CONFIG = {
+      owner: "https://github.com/Dodi-cpu",                      // <-- ISI USERNAME GITHUB ANDA DI SINI
+      repo: "datasmp.github.or",                       // <-- ISI NAMA REPOSITORY ANDA DI SINI
+      branch: "main",                 // <-- Nama branch ("main" atau "master")
+      filePath: "databasesiswa.xlsx",// <-- GANTI DENGAN NAMA FILE EXCEL ANDA DI GITHUB
+      token: "",                      // <-- Biarkan kosong di sini agar tidak terkena Secret scanning
+      proxyUrl: ""                    // <-- Opsional: tempel URL Web App Google Apps Script di sini
+    };
+    // =====================================================================
+
+    const STORAGE_KEY = "SMP_siliwangi_student_db_v2";
+    const GH_CONFIG_STORAGE_KEY = "SMP_siliwangi_gh_cfg_v1";
+
     const SAMPLE_DATA = [
       {
         "NISN": "0084519201",
         "Nama Lengkap": "Ahmad Fauzi Ramadhan",
-        "Kelas": "X TJKT 1",
+        "Kelas": "VII A",
         "NIK": "3201221405080001",
         "No. KK": "",
         "Tempat Lahir": "Bogor",
-        "Tanggal Lahir": "2008-05-14",
+        "Tanggal Lahir": "2012-05-14",
         "No. HP Siswa": "",
         "Nama Ibu Kandung": "Siti Aminah",
         "Alamat Lengkap": "Kp. Sinengah, Desa Batujajar, Cigudeg"
-      },
-      {
-        "NISN": "0087723104",
-        "Nama Lengkap": "Siti Nurhaliza",
-        "Kelas": "X DKV 1",
-        "NIK": "",
-        "No. KK": "",
-        "Tempat Lahir": "Bogor",
-        "Tanggal Lahir": "2008-09-21",
-        "No. HP Siswa": "085712345678",
-        "Nama Ibu Kandung": "",
-        "Alamat Lengkap": "Desa Batujajar, Kec. Cigudeg"
-      },
-      {
-        "NISN": "0079182345",
-        "Nama Lengkap": "Dedi Kurniawan",
-        "Kelas": "XI MPLB 1",
-        "NIK": "3201220211070003",
-        "No. KK": "3201221004120009",
-        "Tempat Lahir": "Tangerang",
-        "Tanggal Lahir": "2007-11-02",
-        "No. HP Siswa": "081298765432",
-        "Nama Ibu Kandung": "Ratna Sari",
-        "Alamat Lengkap": "Jl. Readymix, Desa Batujajar"
       }
     ];
 
     let studentDB = [];
     let selectedStudentIndex = null;
     let isAdminLoggedIn = false;
+    let currentGithubFileSha = null;
 
-    // Inisialisasi Aplikasi
+    function getActiveGithubConfig() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(GH_CONFIG_STORAGE_KEY) || "{}");
+      } catch (e) {}
+
+      return {
+        owner: (saved.owner || GITHUB_CONFIG.owner || "").trim(),
+        repo: (saved.repo || GITHUB_CONFIG.repo || "").trim(),
+        branch: (saved.branch || GITHUB_CONFIG.branch || "main").trim(),
+        filePath: (saved.filePath || GITHUB_CONFIG.filePath || "database_siswa.xlsx").trim(),
+        token: (saved.token || GITHUB_CONFIG.token || "").trim(),
+        proxyUrl: (saved.proxyUrl || GITHUB_CONFIG.proxyUrl || "").trim()
+      };
+    }
+
+    function isGithubReadReady(cfg) {
+      return Boolean(cfg.owner && cfg.repo && cfg.filePath);
+    }
+
+    function isGithubWriteReady(cfg) {
+      return Boolean(cfg.owner && cfg.repo && cfg.filePath && (cfg.token || cfg.proxyUrl));
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
-      loadDatabase();
-      const savedWebhook = localStorage.getItem(WEBHOOK_KEY) || "";
-      document.getElementById("webhook-url-input").value = savedWebhook;
+      populateGithubFormInputs();
+      loadDatabase(false);
     });
 
-    function loadDatabase() {
+    function populateGithubFormInputs() {
+      const cfg = getActiveGithubConfig();
+      document.getElementById("gh-owner").value = cfg.owner;
+      document.getElementById("gh-repo").value = cfg.repo;
+      document.getElementById("gh-branch").value = cfg.branch;
+      document.getElementById("gh-filepath").value = cfg.filePath;
+      document.getElementById("gh-token").value = cfg.token;
+    }
+
+    function saveGithubSettings() {
+      const newCfg = {
+        owner: document.getElementById("gh-owner").value.trim(),
+        repo: document.getElementById("gh-repo").value.trim(),
+        branch: document.getElementById("gh-branch").value.trim() || "main",
+        filePath: document.getElementById("gh-filepath").value.trim() || "database_siswa.xlsx",
+        token: document.getElementById("gh-token").value.trim(),
+        proxyUrl: GITHUB_CONFIG.proxyUrl || ""
+      };
+      localStorage.setItem(GH_CONFIG_STORAGE_KEY, JSON.stringify(newCfg));
+      loadDatabase(true);
+    }
+
+    function setSyncStatus(text, state = "loading") {
+      const badge = document.getElementById("sync-status-badge");
+      const adminBadge = document.getElementById("admin-gh-badge");
+
+      if (state === "connected") {
+        badge.className = "inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full font-medium";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ${escapeHtml(text)}`;
+        if (adminBadge) {
+          adminBadge.className = "self-start text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700";
+          adminBadge.textContent = `Status: ${text}`;
+        }
+      } else if (state === "readonly") {
+        badge.className = "inline-flex items-center gap-1.5 text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full font-medium";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span> ${escapeHtml(text)}`;
+        if (adminBadge) {
+          adminBadge.className = "self-start text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700";
+          adminBadge.textContent = `Status: ${text}`;
+        }
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full font-medium";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> ${escapeHtml(text)}`;
+        if (adminBadge) {
+          adminBadge.className = "self-start text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-800";
+          adminBadge.textContent = `Status: ${text}`;
+        }
+      }
+    }
+
+    function parseExcelBuffer(arrayBuffer) {
+      const data = new Uint8Array(arrayBuffer);
+      const workbook = XLSX.read(data, { type: "array" });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      return XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
+    }
+
+    function buildExcelBase64(rows) {
+      const safeRows = rows.length > 0 ? rows : [{ "NISN": "", "Nama Lengkap": "", "Kelas": "" }];
+      const ws = XLSX.utils.json_to_sheet(safeRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Data_Siswa");
+      return XLSX.write(wb, { bookType: "xlsx", type: "base64" });
+    }
+
+    async function fetchExcelFromGithubApi(cfg) {
+      const encodedPath = cfg.filePath.split("/").map(encodeURIComponent).join("/");
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`;
+      const headers = { "Accept": "application/vnd.github+json" };
+      if (cfg.token) {
+        headers["Authorization"] = `Bearer ${cfg.token}`;
+      }
+
+      const res = await fetch(apiUrl, { headers, cache: "no-store" });
+      if (res.status === 404) {
+        return { notFound: true, rows: null, sha: null };
+      }
+      if (!res.ok) {
+        throw new Error(`GitHub API Error (${res.status})`);
+      }
+
+      const json = await res.json();
+      const cleanBase64 = (json.content || "").replace(/\n/g, "");
+      const binaryStr = atob(cleanBase64);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      const rows = parseExcelBuffer(bytes.buffer);
+      return { notFound: false, rows, sha: json.sha };
+    }
+
+    async function pushExcelToGithub(rows, commitMessage) {
+      const cfg = getActiveGithubConfig();
+      if (!isGithubWriteReady(cfg)) return false;
+
+      const base64Excel = buildExcelBase64(rows);
+
+      if (cfg.proxyUrl) {
+        const res = await fetch(cfg.proxyUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ base64Excel, commitMessage })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Gagal sinkron melalui Google Apps Script");
+        return true;
+      }
+
+      let latestSha = currentGithubFileSha;
+      try {
+        const latestCheck = await fetchExcelFromGithubApi(cfg);
+        latestSha = latestCheck.notFound ? null : latestCheck.sha;
+      } catch (e) {}
+
+      const encodedPath = cfg.filePath.split("/").map(encodeURIComponent).join("/");
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+
+      const payload = {
+        message: commitMessage,
+        content: base64Excel,
+        branch: cfg.branch
+      };
+      if (latestSha) payload.sha = latestSha;
+
+      const res = await fetch(apiUrl, {
+        method: "PUT",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${cfg.token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `Gagal menyimpan ke GitHub (${res.status})`);
+      }
+
+      const result = await res.json();
+      if (result.content && result.content.sha) {
+        currentGithubFileSha = result.content.sha;
+      }
+      return true;
+    }
+
+    async function loadDatabase(notify = false) {
+      const cfg = getActiveGithubConfig();
+
+      if (isGithubReadReady(cfg)) {
+        try {
+          setSyncStatus("Mengambil MS Excel dari GitHub...", "loading");
+          const result = await fetchExcelFromGithubApi(cfg);
+
+          if (!result.notFound && result.rows) {
+            studentDB = result.rows;
+            currentGithubFileSha = result.sha;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(studentDB));
+            updateCounters();
+            if (isAdminLoggedIn) renderAdminTable();
+
+            if (isGithubWriteReady(cfg)) {
+              setSyncStatus(`Sinkron 2 Arah: ${cfg.filePath}`, "connected");
+            } else {
+              setSyncStatus(`Terhubung GitHub: ${cfg.filePath}`, "readonly");
+            }
+            if (notify) showToast(`Berhasil memuat ${studentDB.length} siswa dari ${cfg.filePath}`, "success");
+            return;
+          } else if (result.notFound) {
+            setSyncStatus(`File "${cfg.filePath}" tidak ditemukan di GitHub`, "loading");
+            if (notify) showToast(`File "${cfg.filePath}" tidak ditemukan di repository.`, "error");
+          }
+        } catch (err) {
+          console.error(err);
+          if (notify) showToast(`Koneksi GitHub gagal: ${err.message}`, "error");
+        }
+      }
+
+      // Fallback membaca file Excel langsung dari folder GitHub Pages
+      try {
+        const relPath = cfg.filePath || "database_siswa.xlsx";
+        const res = await fetch(`./${relPath}?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const buf = await res.arrayBuffer();
+          const rows = parseExcelBuffer(buf);
+          if (rows && rows.length > 0) {
+            studentDB = rows;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(studentDB));
+            updateCounters();
+            if (isAdminLoggedIn) renderAdminTable();
+            setSyncStatus(`Membaca file Excel: ${relPath}`, "readonly");
+            if (notify) showToast(`Memuat ${studentDB.length} siswa dari ${relPath}.`, "success");
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // Fallback terakhir memori lokal
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         try {
@@ -424,15 +665,10 @@
         }
       } else {
         studentDB = [...SAMPLE_DATA];
-        saveDatabase();
       }
       updateCounters();
-    }
-
-    function saveDatabase() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(studentDB));
-      updateCounters();
       if (isAdminLoggedIn) renderAdminTable();
+      setSyncStatus("Mode Offline (Isi GITHUB_CONFIG di index.html)", "loading");
     }
 
     function showToast(message, type = "success") {
@@ -451,10 +687,9 @@
       toast.classList.remove("hidden");
       setTimeout(() => {
         toast.classList.add("hidden");
-      }, 3500);
+      }, 4000);
     }
 
-    // Navigasi Tab
     function switchTab(tab) {
       const viewSiswa = document.getElementById("view-siswa");
       const viewAdmin = document.getElementById("view-admin");
@@ -475,12 +710,11 @@
       }
     }
 
-    // Deteksi Kolom Nama & NISN secara dinamis
     function getPrimaryKeys(record) {
       const keys = Object.keys(record || {});
       const nameKey = keys.find(k => k.toLowerCase().includes("nama")) || keys[1] || keys[0];
       const idKey = keys.find(k => k.toLowerCase().includes("nisn") || k.toLowerCase().includes("nis")) || keys[0];
-      const classKey = keys.find(k => k.toLowerCase().includes("kelas") || k.toLowerCase().includes("jurusan")) || "";
+      const classKey = keys.find(k => k.toLowerCase().includes("kelas") || k.toLowerCase().includes("rombel")) || "";
       return { nameKey, idKey, classKey };
     }
 
@@ -527,7 +761,7 @@
           const idVal = String(row[idKey] || "").toLowerCase();
           return nameVal.includes(query) || idVal.includes(query);
         })
-        .slice(0, 10);
+        .slice(0, 15);
 
       if (matches.length === 0) {
         resultsBox.innerHTML = `
@@ -651,16 +885,15 @@
       if (selectedStudentIndex === null) return;
 
       const inputs = document.querySelectorAll(".student-editable-input");
+      const updatesToApply = {};
       let filledCount = 0;
 
       inputs.forEach(input => {
         const key = input.getAttribute("data-field-key");
         const newVal = input.value.trim();
         if (newVal !== "") {
-          if (isCellEmpty(studentDB[selectedStudentIndex][key])) {
-            studentDB[selectedStudentIndex][key] = newVal;
-            filledCount++;
-          }
+          updatesToApply[key] = newVal;
+          filledCount++;
         }
       });
 
@@ -669,24 +902,64 @@
         return;
       }
 
-      saveDatabase();
+      const saveBtn = document.getElementById("btn-save-student");
+      saveBtn.disabled = true;
+      saveBtn.querySelector("span").textContent = "Menyimpan data...";
 
-      const webhookUrl = localStorage.getItem(WEBHOOK_KEY);
-      if (webhookUrl) {
-        try {
-          await fetch(webhookUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(studentDB[selectedStudentIndex])
+      try {
+        const cfg = getActiveGithubConfig();
+        const targetStudent = studentDB[selectedStudentIndex];
+        const { nameKey, idKey } = getPrimaryKeys(targetStudent);
+        const studentName = targetStudent[nameKey] || "Siswa";
+        const studentId = targetStudent[idKey] || "";
+
+        if (isGithubWriteReady(cfg)) {
+          if (!cfg.proxyUrl && cfg.token) {
+            const latest = await fetchExcelFromGithubApi(cfg);
+            if (!latest.notFound && latest.rows) {
+              studentDB = latest.rows;
+              currentGithubFileSha = latest.sha;
+            }
+          }
+
+          let targetIdx = studentDB.findIndex(r =>
+            String(r[idKey] || "").trim() === String(studentId).trim() &&
+            String(r[nameKey] || "").trim() === String(studentName).trim()
+          );
+          if (targetIdx === -1) targetIdx = selectedStudentIndex;
+
+          if (studentDB[targetIdx]) {
+            Object.keys(updatesToApply).forEach(k => {
+              if (isCellEmpty(studentDB[targetIdx][k])) {
+                studentDB[targetIdx][k] = updatesToApply[k];
+              }
+            });
+            selectedStudentIndex = targetIdx;
+          }
+
+          await pushExcelToGithub(studentDB, `Update data siswa: ${studentName} (${studentId})`);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(studentDB));
+          updateCounters();
+          showToast(`Berhasil! ${filledCount} kolom data baru tersimpan ke MS Excel GitHub.`, "success");
+        } else {
+          Object.keys(updatesToApply).forEach(k => {
+            if (isCellEmpty(studentDB[selectedStudentIndex][k])) {
+              studentDB[selectedStudentIndex][k] = updatesToApply[k];
+            }
           });
-        } catch (err) {
-          console.warn("Webhook sync skipped:", err);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(studentDB));
+          updateCounters();
+          showToast(`Tersimpan di browser (${filledCount} kolom). Hubungkan Token/Proxy agar sinkron ke Excel GitHub.`, "info");
         }
-      }
 
-      showToast(`Berhasil! ${filledCount} kolom data baru telah disimpan & dikunci.`, "success");
-      selectStudent(selectedStudentIndex);
+        selectStudent(selectedStudentIndex);
+      } catch (err) {
+        console.error(err);
+        showToast(`Gagal menyimpan ke MS Excel GitHub: ${err.message}`, "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.querySelector("span").textContent = "Simpan Data Kosong";
+      }
     }
 
     // ==================== PANEL ADMIN & EXCEL ====================
@@ -698,6 +971,7 @@
         document.getElementById("admin-login-box").classList.add("hidden");
         document.getElementById("admin-dashboard").classList.remove("hidden");
         document.getElementById("admin-password-input").value = "";
+        populateGithubFormInputs();
         renderAdminTable();
         showToast("Login Admin berhasil!", "success");
       } else {
@@ -711,50 +985,52 @@
       document.getElementById("admin-login-box").classList.remove("hidden");
     }
 
-    // Upload & Baca MS Excel (.xlsx / .xls)
     function handleExcelUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = async function(e) {
         try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: "array" });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
-
-          const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
-
+          const jsonRows = parseExcelBuffer(e.target.result);
           if (!jsonRows || jsonRows.length === 0) {
             showToast("File Excel kosong atau format baris pertama tidak valid.", "error");
             return;
           }
 
           studentDB = jsonRows;
-          saveDatabase();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(studentDB));
+          updateCounters();
           closeStudentDetail();
-          showToast(`Sukses mengimpor ${jsonRows.length} data siswa dari Excel!`, "success");
+          renderAdminTable();
+
+          const cfg = getActiveGithubConfig();
+          if (isGithubWriteReady(cfg)) {
+            showToast("Mengunggah database Excel ke GitHub...", "info");
+            await pushExcelToGithub(studentDB, `Admin upload database Excel (${studentDB.length} siswa)`);
+            showToast(`Sukses! ${studentDB.length} data siswa tersinkron ke ${cfg.filePath} di GitHub.`, "success");
+          } else {
+            showToast(`Sukses memuat ${studentDB.length} data siswa dari Excel!`, "success");
+          }
         } catch (err) {
           console.error(err);
-          showToast("Gagal membaca file Excel. Pastikan format .xlsx / .xls valid.", "error");
+          showToast(`Gagal membaca/mengunggah Excel: ${err.message}`, "error");
         }
         event.target.value = "";
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // Download Template Excel Contoh
     function downloadExcelTemplate() {
       const templateRows = [
         {
           "NISN": "0081112233",
           "Nama Lengkap": "Contoh Nama Siswa",
-          "Kelas": "X TJKT 1",
+          "Kelas": "VII A",
           "NIK": "3201220101080001",
           "No. KK": "",
           "Tempat Lahir": "Bogor",
-          "Tanggal Lahir": "2008-01-01",
+          "Tanggal Lahir": "2012-01-01",
           "No. HP Siswa": "",
           "Nama Ibu Kandung": "",
           "Alamat Lengkap": "Desa Batujajar, Kec. Cigudeg"
@@ -766,7 +1042,6 @@
       XLSX.writeFile(wb, "Template_Database_Siswa_SMP.xlsx");
     }
 
-    // Export Database Terbaru ke MS Excel (.xlsx)
     function exportDatabaseToExcel() {
       if (studentDB.length === 0) {
         showToast("Tidak ada data untuk diunduh.", "error");
@@ -780,55 +1055,64 @@
       showToast("File MS Excel terbaru berhasil diunduh!", "success");
     }
 
-    function resetToSampleData() {
-      if (confirm("Kembalikan database ke data contoh awal? Data saat ini akan diganti.")) {
-        studentDB = [...SAMPLE_DATA];
-        closeStudentDetail();
-        saveDatabase();
-        showToast("Database berhasil direset ke data contoh.", "info");
-      }
-    }
-
-    function saveWebhookUrl() {
-      const url = document.getElementById("webhook-url-input").value.trim();
-      localStorage.setItem(WEBHOOK_KEY, url);
-      showToast(url ? "URL Webhook tersimpan!" : "URL Webhook dihapus.", "success");
-    }
-
-    // Hapus 1 Baris Data Siswa
-    function deleteStudentRow(index) {
+    async function deleteStudentRow(index) {
       const student = studentDB[index];
       if (!student) return;
       const { nameKey } = getPrimaryKeys(student);
       const studentName = student[nameKey] || `Baris #${index + 1}`;
 
-      if (confirm(`Yakin ingin menghapus data siswa "${studentName}"?`)) {
-        studentDB.splice(index, 1);
-        if (selectedStudentIndex === index) {
-          closeStudentDetail();
-        } else if (selectedStudentIndex !== null && selectedStudentIndex > index) {
-          selectedStudentIndex--;
+      if (!confirm(`Yakin ingin menghapus data siswa "${studentName}"?`)) return;
+
+      studentDB.splice(index, 1);
+      if (selectedStudentIndex === index) {
+        closeStudentDetail();
+      } else if (selectedStudentIndex !== null && selectedStudentIndex > index) {
+        selectedStudentIndex--;
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(studentDB));
+      updateCounters();
+      renderAdminTable();
+
+      const cfg = getActiveGithubConfig();
+      if (isGithubWriteReady(cfg)) {
+        try {
+          await pushExcelToGithub(studentDB, `Admin menghapus data siswa: ${studentName}`);
+          showToast(`Data "${studentName}" dihapus & MS Excel GitHub diperbarui.`, "success");
+        } catch (err) {
+          showToast(`Terhapus lokal, namun gagal update GitHub: ${err.message}`, "error");
         }
-        saveDatabase();
+      } else {
         showToast(`Data siswa "${studentName}" berhasil dihapus.`, "info");
       }
     }
 
-    // Hapus Seluruh Data Siswa
-    function deleteAllStudents() {
+    async function deleteAllStudents() {
       if (studentDB.length === 0) {
         showToast("Database sudah kosong.", "error");
         return;
       }
-      if (confirm(`PERINGATAN: Yakin ingin menghapus SELURUH (${studentDB.length}) data siswa?`)) {
-        studentDB = [];
-        closeStudentDetail();
-        saveDatabase();
+      if (!confirm(`PERINGATAN: Yakin ingin menghapus SELURUH (${studentDB.length}) data siswa?`)) return;
+
+      studentDB = [];
+      closeStudentDetail();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(studentDB));
+      updateCounters();
+      renderAdminTable();
+
+      const cfg = getActiveGithubConfig();
+      if (isGithubWriteReady(cfg)) {
+        try {
+          await pushExcelToGithub(studentDB, "Admin mengosongkan seluruh database siswa");
+          showToast("Seluruh data dihapus & MS Excel GitHub diperbarui.", "success");
+        } catch (err) {
+          showToast(`Gagal memperbarui GitHub: ${err.message}`, "error");
+        }
+      } else {
         showToast("Seluruh data siswa berhasil dikosongkan.", "info");
       }
     }
 
-    // Render Tabel Pratinjau Admin
     function renderAdminTable() {
       const thead = document.getElementById("admin-table-head");
       const tbody = document.getElementById("admin-table-body");
@@ -850,7 +1134,6 @@
         </tr>
       `;
 
-      // Simpan originalIndex agar penghapusan tetap akurat meskipun tabel sedang difilter
       const indexedRows = studentDB.map((row, originalIndex) => ({ row, originalIndex }));
       const filtered = indexedRows.filter(({ row }) =>
         Object.values(row).some(val => String(val).toLowerCase().includes(filterText))
