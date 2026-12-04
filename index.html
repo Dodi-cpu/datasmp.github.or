@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Pencarian & Pelengkapan Data Siswa - SMKS Siliwangi Mandiri</title>
+  <title>Portal Pencarian & Pelengkapan Data Siswa - SMKP Siliwangi Mandiri</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -200,7 +200,7 @@
               placeholder="Masukkan password admin..."
               class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-sm"
             />
-            <p class="text-[11px] text-slate-400 mt-1.5">Password default: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">admin123</code> (dapat diubah di kode HTML)</p>
+            <p class="text-[11px] text-slate-400 mt-1.5">Password default: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">bujanglapuk</code> (dapat diubah di kode HTML)</p>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
             Masuk ke Dashboard Admin
@@ -753,7 +753,7 @@
       const ws = XLSX.utils.json_to_sheet(templateRows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Template_Data_Siswa");
-      XLSX.writeFile(wb, "Template_Database_Siswa_SMK.xlsx");
+      XLSX.writeFile(wb, "Template_Database_Siswa_SMP.xlsx");
     }
 
     // Export Database Terbaru ke MS Excel (.xlsx)
@@ -766,7 +766,7 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Data_Siswa_Terupdate");
       const dateStr = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `Database_Siswa_SMKS_Siliwangi_Mandiri_${dateStr}.xlsx`);
+      XLSX.writeFile(wb, `Database_Siswa_SMP_Siliwangi_Mandiri_${dateStr}.xlsx`);
       showToast("File MS Excel terbaru berhasil diunduh!", "success");
     }
 
