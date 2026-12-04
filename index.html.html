@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Pencarian & Pelengkapan Data Siswa - SMKS Siliwangi Mandiri</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- SheetJS untuk Baca & Tulis File MS Excel (.xlsx / .xls) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f1f5f9;
+    }
+    .glass-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 right-5 z-50 hidden max-w-sm rounded-xl shadow-xl border px-4 py-3 text-sm font-medium transition-all duration-300"></div>
+
+  <!-- Header / Navbar -->
+  <header class="glass-header text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div>
+          <span class="inline-block text-[11px] font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-1">
+            Sistem Informasi Dapodik & Administrasi
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">SMKS Siliwangi Mandiri</h1>
+          <p class="text-xs text-blue-100">Jl. Readymix RT 02/07, Desa Batujajar, Kec. Cigudeg, Kab. Bogor</p>
+        </div>
+      </div>
+
+      <!-- Navigasi Role -->
+      <nav class="flex bg-blue-950/40 p-1 rounded-xl border border-white/15 self-start sm:self-auto">
+        <button id="tab-siswa" onclick="switchTab('siswa')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-900 shadow-sm flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          Portal Siswa
+        </button>
+        <button id="tab-admin" onclick="switchTab('admin')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-blue-100 hover:text-white flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          Panel Admin
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+
+    <!-- ==================== VIEW 1: PORTAL SISWA ==================== -->
+    <section id="view-siswa" class="fade-in space-y-6">
+      
+      <!-- Kotak Pencarian -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+        <div class="max-w-2xl mx-auto text-center mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">Cari & Lengkapi Data Siswa</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Ketik <strong>Nama Lengkap</strong> atau <strong>NISN</strong> Anda untuk memeriksa data. Kolom yang sudah terisi terkunci otomatis, silakan lengkapi kolom yang masih kosong.
+          </p>
+        </div>
+
+        <div class="max-w-2xl mx-auto relative">
+          <div class="relative flex items-center">
+            <span class="absolute left-4 text-slate-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+            </span>
+            <input 
+              type="text" 
+              id="student-search-input" 
+              oninput="handleStudentSearch()"
+              placeholder="Contoh: Ahmad Fauzi atau 0081234567..." 
+              class="w-full pl-12 pr-24 py-4 rounded-xl border-2 border-slate-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-base transition-all"
+            />
+            <button 
+              onclick="clearSearch()" 
+              id="btn-clear-search"
+              class="hidden absolute right-3 px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
+            >
+              Reset
+            </button>
+          </div>
+
+          <!-- Daftar Hasil Pencarian Cepat -->
+          <div id="search-results-list" class="mt-3 divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm hidden"></div>
+        </div>
+
+        <!-- Ringkasan Jumlah Data Tersedia -->
+        <div class="max-w-2xl mx-auto mt-4 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
+          <span id="student-db-counter">Memuat database siswa...</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Data Terisi Otomatis Terkunci
+          </span>
+        </div>
+      </div>
+
+      <!-- Detail & Form Pengisian Data Siswa Terpilih -->
+      <div id="student-detail-card" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden fade-in">
+        <div class="bg-slate-900 text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                Profil Siswa
+              </span>
+              <span id="detail-status-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-md"></span>
+            </div>
+            <h3 id="detail-student-name" class="text-xl font-bold mt-1.5">-</h3>
+            <p id="detail-student-sub" class="text-xs text-slate-300 mt-0.5">-</p>
+          </div>
+          <button onclick="closeStudentDetail()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+            ← Kembali ke Pencarian
+          </button>
+        </div>
+
+        <!-- Legenda Status Kolom -->
+        <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-4 text-xs">
+          <div class="flex items-center gap-1.5 text-slate-600">
+            <span class="w-3 h-3 rounded bg-slate-200 border border-slate-300 inline-block"></span>
+            <span><strong>Terkunci:</strong> Data sudah ada dari sekolah (tidak dapat diubah)</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-amber-800">
+            <span class="w-3 h-3 rounded bg-amber-100 border border-amber-400 inline-block"></span>
+            <span><strong>Kosong:</strong> Silakan diisi oleh siswa</span>
+          </div>
+        </div>
+
+        <!-- Form Dinamis -->
+        <form id="student-update-form" onsubmit="saveStudentEdits(event)" class="p-6">
+          <div id="dynamic-fields-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+          <div id="form-action-bar" class="mt-8 pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-500">
+              Pastikan data yang Anda ketik sudah sesuai dengan Kartu Keluarga (KK) / Akta Kelahiran.
+            </p>
+            <button type="submit" id="btn-save-student" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              Simpan Data Kosong
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PANEL ADMIN ==================== -->
+    <section id="view-admin" class="hidden fade-in space-y-6">
+      
+      <!-- Form Login Admin -->
+      <div id="admin-login-box" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h2 class="text-xl font-bold text-slate-900">Login Administrator</h2>
+        <p class="text-xs text-slate-500 mt-1 mb-6">
+          Masuk untuk mengunggah database MS Excel (<code>.xlsx</code>) atau mengunduh hasil pembaruan data siswa.
+        </p>
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password Admin</label>
+            <input 
+              type="password" 
+              id="admin-password-input" 
+              required
+              placeholder="Masukkan password admin..."
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-sm"
+            />
+            <p class="text-[11px] text-slate-400 mt-1.5">Password default: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">admin123</code> (dapat diubah di kode HTML)</p>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+            Masuk ke Dashboard Admin
+          </button>
+        </form>
+      </div>
+
+      <!-- Dashboard Admin (Setelah Login) -->
+      <div id="admin-dashboard" class="hidden space-y-6">
+        
+        <!-- Top Bar Admin -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Dashboard Manajemen Data Siswa</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola import/export database MS Excel dan pantau kelengkapan pengisian siswa.</p>
+          </div>
+          <button onclick="logoutAdmin()" class="self-start sm:self-auto px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+            Keluar (Logout)
+          </button>
+        </div>
+
+        <!-- Statistik Ringkas -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Total Data Siswa</p>
+            <p id="stat-total" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <p class="text-xs font-semibold text-emerald-600 uppercase">Data Sudah Lengkap</p>
+            <p id="stat-complete" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <p class="text-xs font-semibold text-amber-600 uppercase">Masih Ada Kolom Kosong</p>
+            <p id="stat-incomplete" class="text-3xl font-extrabold text-amber-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Panel Upload & Download Excel -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Upload MS Excel -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">1. Upload Database MS Excel</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">.xlsx / .xls</span>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Pilih file Excel dari komputer Anda. Pastikan baris pertama adalah <strong>Nama Kolom (Header)</strong> seperti <code>NISN</code>, <code>Nama Lengkap</code>, <code>Kelas</code>, <code>NIK</code>, <code>No. KK</code>, dll. Biarkan sel kosong pada kolom yang harus diisi siswa.
+            </p>
+            
+            <label class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-blue-300 hover:border-blue-500 rounded-2xl bg-blue-50/40 hover:bg-blue-50/80 cursor-pointer transition p-4 text-center">
+              <svg class="w-8 h-8 text-blue-600 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <span class="text-sm font-semibold text-blue-900">Klik untuk pilih file MS Excel</span>
+              <span class="text-xs text-slate-500 mt-0.5">Mendukung format .xlsx, .xls, atau .csv</span>
+              <input type="file" id="excel-upload-input" accept=".xlsx, .xls, .csv" onchange="handleExcelUpload(event)" class="hidden" />
+            </label>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="downloadExcelTemplate()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                📥 Download Contoh Template Excel
+              </button>
+              <button onclick="resetToSampleData()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                🔄 Reset ke Data Contoh
+              </button>
+            </div>
+          </div>
+
+          <!-- Export & Pengaturan Sync -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900">2. Export Hasil & Sinkronisasi Cloud</h3>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Backup Data</span>
+              </div>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Unduh seluruh database terbaru (termasuk data yang baru dilengkapi oleh siswa) kembali menjadi file <strong>MS Excel (.xlsx)</strong> yang siap diimpor ke Dapodik atau arsip sekolah.
+              </p>
+              <button onclick="exportDatabaseToExcel()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download Database Terbaru (.xlsx)
+              </button>
+            </div>
+
+            <!-- Opsional Webhook Google Apps Script -->
+            <div class="pt-4 border-t border-slate-100">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">
+                URL Webhook Google Sheets (Opsional untuk Multi-Perangkat)
+              </label>
+              <div class="flex gap-2">
+                <input 
+                  type="url" 
+                  id="webhook-url-input" 
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-blue-600"
+                />
+                <button onclick="saveWebhookUrl()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+                  Simpan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Preview Database di Admin -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <h3 class="font-bold text-slate-900 text-sm">Pratinjau Seluruh Database Siswa</h3>
+            <input 
+              type="text" 
+              id="admin-table-filter" 
+              oninput="renderAdminTable()" 
+              placeholder="Filter tabel..." 
+              class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-600"
+            />
+          </div>
+          <div class="overflow-x-auto max-h-[420px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead id="admin-table-head" class="bg-slate-50 text-slate-600 uppercase font-bold sticky top-0 border-b border-slate-200"></thead>
+              <tbody id="admin-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <span>&copy; 2026 SMKS Siliwangi Mandiri — Sistem Verifikasi & Pelengkapan Data Siswa</span>
+      <span>Mendukung Import & Export MS Excel (.xlsx)</span>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // Konfigurasi Password Admin (Silakan ubah sesuai kebutuhan)
+    const ADMIN_PASSWORD = "admin123";
+    const STORAGE_KEY = "smk_siliwangi_student_db_v1";
+    const WEBHOOK_KEY = "smk_siliwangi_webhook_url";
+
+    // Data Contoh Awal (Akan langsung ter-replace saat Admin upload file Excel)
+    const SAMPLE_DATA = [
+      {
+        "NISN": "0084519201",
+        "Nama Lengkap": "Ahmad Fauzi Ramadhan",
+        "Kelas": "X TJKT 1",
+        "NIK": "3201221405080001",
+        "No. KK": "",
+        "Tempat Lahir": "Bogor",
+        "Tanggal Lahir": "2008-05-14",
+        "No. HP Siswa": "",
+        "Nama Ibu Kandung": "Siti Aminah",
+        "Alamat Lengkap": "Kp. Sinengah, Desa Batujajar, Cigudeg"
+      },
+      {
+        "NISN": "0087723104",
+        "Nama Lengkap": "Siti Nurhaliza",
+        "Kelas": "X DKV 1",
+        "NIK": "",
+        "No. KK": "",
+        "Tempat Lahir": "Bogor",
+        "Tanggal Lahir": "2008-09-21",
+        "No. HP Siswa": "085712345678",
+        "Nama Ibu Kandung": "",
+        "Alamat Lengkap": "Desa Batujajar, Kec. Cigudeg"
+      },
+      {
+        "NISN": "0079182345",
+        "Nama Lengkap": "Dedi Kurniawan",
+        "Kelas": "XI MPLB 1",
+        "NIK": "3201220211070003",
+        "No. KK": "3201221004120009",
+        "Tempat Lahir": "Tangerang",
+        "Tanggal Lahir": "2007-11-02",
+        "No. HP Siswa": "081298765432",
+        "Nama Ibu Kandung": "Ratna Sari",
+        "Alamat Lengkap": "Jl. Readymix, Desa Batujajar"
+      }
+    ];
+
+    let studentDB = [];
+    let selectedStudentIndex = null;
+    let isAdminLoggedIn = false;
+
+    // Inisialisasi Aplikasi
+    document.addEventListener("DOMContentLoaded", () => {
+      loadDatabase();
+      const savedWebhook = localStorage.getItem(WEBHOOK_KEY) || "";
+      document.getElementById("webhook-url-input").value = savedWebhook;
+    });
+
+    function loadDatabase() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          studentDB = JSON.parse(raw);
+        } catch (e) {
+          studentDB = [...SAMPLE_DATA];
+        }
+      } else {
+        studentDB = [...SAMPLE_DATA];
+        saveDatabase();
+      }
+      updateCounters();
+    }
+
+    function saveDatabase() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(studentDB));
+      updateCounters();
+      if (isAdminLoggedIn) renderAdminTable();
+    }
+
+    function showToast(message, type = "success") {
+      const toast = document.getElementById("toast");
+      toast.className = "fixed top-5 right-5 z-50 max-w-sm rounded-xl shadow-xl border px-4 py-3 text-sm font-medium transition-all duration-300 fade-in";
+      
+      if (type === "success") {
+        toast.classList.add("bg-emerald-600", "text-white", "border-emerald-500");
+      } else if (type === "error") {
+        toast.classList.add("bg-rose-600", "text-white", "border-rose-500");
+      } else {
+        toast.classList.add("bg-slate-900", "text-white", "border-slate-700");
+      }
+
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3500);
+    }
+
+    // Navigasi Tab
+    function switchTab(tab) {
+      const viewSiswa = document.getElementById("view-siswa");
+      const viewAdmin = document.getElementById("view-admin");
+      const btnSiswa = document.getElementById("tab-siswa");
+      const btnAdmin = document.getElementById("tab-admin");
+
+      if (tab === "siswa") {
+        viewSiswa.classList.remove("hidden");
+        viewAdmin.classList.add("hidden");
+        btnSiswa.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-900 shadow-sm flex items-center gap-2";
+        btnAdmin.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all text-blue-100 hover:text-white flex items-center gap-2";
+      } else {
+        viewSiswa.classList.add("hidden");
+        viewAdmin.classList.remove("hidden");
+        btnAdmin.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-900 shadow-sm flex items-center gap-2";
+        btnSiswa.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all text-blue-100 hover:text-white flex items-center gap-2";
+        if (isAdminLoggedIn) renderAdminTable();
+      }
+    }
+
+    // Deteksi Kolom Nama & NISN secara dinamis
+    function getPrimaryKeys(record) {
+      const keys = Object.keys(record || {});
+      const nameKey = keys.find(k => k.toLowerCase().includes("nama")) || keys[1] || keys[0];
+      const idKey = keys.find(k => k.toLowerCase().includes("nisn") || k.toLowerCase().includes("nis")) || keys[0];
+      const classKey = keys.find(k => k.toLowerCase().includes("kelas") || k.toLowerCase().includes("jurusan")) || "";
+      return { nameKey, idKey, classKey };
+    }
+
+    function isCellEmpty(val) {
+      if (val === null || val === undefined) return true;
+      const str = String(val).trim();
+      return str === "" || str === "-" || str.toLowerCase() === "null";
+    }
+
+    function countEmptyFields(record) {
+      return Object.values(record).filter(v => isCellEmpty(v)).length;
+    }
+
+    function updateCounters() {
+      const total = studentDB.length;
+      const complete = studentDB.filter(row => countEmptyFields(row) === 0).length;
+      const incomplete = total - complete;
+
+      document.getElementById("student-db-counter").textContent = `Database aktif: ${total} siswa terdaftar`;
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-complete").textContent = complete;
+      document.getElementById("stat-incomplete").textContent = incomplete;
+    }
+
+    // ==================== PENCARIAN SISWA ====================
+    function handleStudentSearch() {
+      const query = document.getElementById("student-search-input").value.trim().toLowerCase();
+      const resultsBox = document.getElementById("search-results-list");
+      const clearBtn = document.getElementById("btn-clear-search");
+
+      if (query.length > 0) {
+        clearBtn.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+        resultsBox.classList.add("hidden");
+        return;
+      }
+
+      const matches = studentDB
+        .map((row, index) => ({ row, index }))
+        .filter(({ row }) => {
+          const { nameKey, idKey } = getPrimaryKeys(row);
+          const nameVal = String(row[nameKey] || "").toLowerCase();
+          const idVal = String(row[idKey] || "").toLowerCase();
+          return nameVal.includes(query) || idVal.includes(query);
+        })
+        .slice(0, 10);
+
+      if (matches.length === 0) {
+        resultsBox.innerHTML = `
+          <div class="p-4 text-center text-sm text-slate-500">
+            Data siswa dengan kata kunci "<strong>${escapeHtml(query)}</strong>" tidak ditemukan.
+          </div>`;
+        resultsBox.classList.remove("hidden");
+        return;
+      }
+
+      resultsBox.innerHTML = matches.map(({ row, index }) => {
+        const { nameKey, idKey, classKey } = getPrimaryKeys(row);
+        const emptyCount = countEmptyFields(row);
+        const badge = emptyCount === 0
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Lengkap</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">${emptyCount} Kolom Kosong</span>`;
+
+        return `
+          <button type="button" onclick="selectStudent(${index})" class="w-full px-5 py-3.5 text-left hover:bg-blue-50/70 transition flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-900 text-sm">${escapeHtml(row[nameKey] || "Tanpa Nama")}</p>
+              <p class="text-xs text-slate-500 mt-0.5">
+                ${escapeHtml(idKey)}: <strong>${escapeHtml(row[idKey] || "-")}</strong>
+                ${classKey && row[classKey] ? ` • ${escapeHtml(row[classKey])}` : ""}
+              </p>
+            </div>
+            ${badge}
+          </button>
+        `;
+      }).join("");
+
+      resultsBox.classList.remove("hidden");
+    }
+
+    function clearSearch() {
+      document.getElementById("student-search-input").value = "";
+      document.getElementById("btn-clear-search").classList.add("hidden");
+      document.getElementById("search-results-list").classList.add("hidden");
+      closeStudentDetail();
+    }
+
+    function selectStudent(index) {
+      selectedStudentIndex = index;
+      const student = studentDB[index];
+      const { nameKey, idKey, classKey } = getPrimaryKeys(student);
+      const emptyCount = countEmptyFields(student);
+
+      document.getElementById("search-results-list").classList.add("hidden");
+      document.getElementById("detail-student-name").textContent = student[nameKey] || "Data Siswa";
+      document.getElementById("detail-student-sub").textContent = `${idKey}: ${student[idKey] || "-"} ${classKey && student[classKey] ? `| Kelas: ${student[classKey]}` : ""}`;
+
+      const badge = document.getElementById("detail-status-badge");
+      if (emptyCount === 0) {
+        badge.textContent = "✓ Semua Data Lengkap";
+        badge.className = "px-2.5 py-0.5 text-xs font-semibold rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
+      } else {
+        badge.textContent = `⚠ ${emptyCount} Kolom Perlu Dilengkapi`;
+        badge.className = "px-2.5 py-0.5 text-xs font-semibold rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/30";
+      }
+
+      const grid = document.getElementById("dynamic-fields-grid");
+      grid.innerHTML = "";
+
+      Object.keys(student).forEach((key) => {
+        const val = student[key];
+        const empty = isCellEmpty(val);
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex flex-col";
+
+        if (empty) {
+          // Kolom Kosong -> Siswa BISA mengisi
+          wrapper.innerHTML = `
+            <label class="flex items-center justify-between text-xs font-bold text-amber-900 mb-1.5">
+              <span>${escapeHtml(key)}</span>
+              <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800">Kosong • Isi Data</span>
+            </label>
+            <input 
+              type="text" 
+              data-field-key="${escapeHtml(key)}"
+              placeholder="Ketik ${escapeHtml(key)} Anda di sini..."
+              class="student-editable-input w-full px-4 py-2.5 rounded-xl border-2 border-amber-300 bg-amber-50/40 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 outline-none text-sm font-medium text-slate-900 transition"
+            />
+          `;
+        } else {
+          // Kolom Sudah Terisi -> TERKUNCI (Read-only)
+          wrapper.innerHTML = `
+            <label class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+              <span>${escapeHtml(key)}</span>
+              <span class="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-500">
+                🔒 Terkunci
+              </span>
+            </label>
+            <input 
+              type="text" 
+              value="${escapeHtml(String(val))}" 
+              disabled 
+              readonly
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-600 text-sm font-medium cursor-not-allowed select-all"
+            />
+          `;
+        }
+        grid.appendChild(wrapper);
+      });
+
+      const actionBar = document.getElementById("form-action-bar");
+      if (emptyCount === 0) {
+        actionBar.classList.add("hidden");
+      } else {
+        actionBar.classList.remove("hidden");
+      }
+
+      document.getElementById("student-detail-card").classList.remove("hidden");
+    }
+
+    function closeStudentDetail() {
+      selectedStudentIndex = null;
+      document.getElementById("student-detail-card").classList.add("hidden");
+    }
+
+    async function saveStudentEdits(event) {
+      event.preventDefault();
+      if (selectedStudentIndex === null) return;
+
+      const inputs = document.querySelectorAll(".student-editable-input");
+      let filledCount = 0;
+
+      inputs.forEach(input => {
+        const key = input.getAttribute("data-field-key");
+        const newVal = input.value.trim();
+        if (newVal !== "") {
+          // Pastikan hanya kolom yang sebelumnya kosong yang diisi
+          if (isCellEmpty(studentDB[selectedStudentIndex][key])) {
+            studentDB[selectedStudentIndex][key] = newVal;
+            filledCount++;
+          }
+        }
+      });
+
+      if (filledCount === 0) {
+        showToast("Silakan isi minimal satu kolom yang kosong sebelum menyimpan.", "error");
+        return;
+      }
+
+      saveDatabase();
+
+      // Kirim ke Webhook Google Sheets jika Admin mengaturnya
+      const webhookUrl = localStorage.getItem(WEBHOOK_KEY);
+      if (webhookUrl) {
+        try {
+          await fetch(webhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(studentDB[selectedStudentIndex])
+          });
+        } catch (err) {
+          console.warn("Webhook sync skipped:", err);
+        }
+      }
+
+      showToast(`Berhasil! ${filledCount} kolom data baru telah disimpan & dikunci.`, "success");
+      selectStudent(selectedStudentIndex); // Render ulang agar kolom yang baru diisi langsung terkunci
+    }
+
+    // ==================== PANEL ADMIN & EXCEL ====================
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const inputPass = document.getElementById("admin-password-input").value;
+      if (inputPass === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        document.getElementById("admin-login-box").classList.add("hidden");
+        document.getElementById("admin-dashboard").classList.remove("hidden");
+        document.getElementById("admin-password-input").value = "";
+        renderAdminTable();
+        showToast("Login Admin berhasil!", "success");
+      } else {
+        showToast("Password Admin salah!", "error");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById("admin-dashboard").classList.add("hidden");
+      document.getElementById("admin-login-box").classList.remove("hidden");
+    }
+
+    // Upload & Baca MS Excel (.xlsx / .xls)
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+
+          // raw: false menjaga angka panjang seperti NIK/NISN agar tidak jadi format ilmiah
+          const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "", raw: false });
+
+          if (!jsonRows || jsonRows.length === 0) {
+            showToast("File Excel kosong atau format baris pertama tidak valid.", "error");
+            return;
+          }
+
+          studentDB = jsonRows;
+          saveDatabase();
+          closeStudentDetail();
+          showToast(`Sukses mengimpor ${jsonRows.length} data siswa dari Excel!`, "success");
+        } catch (err) {
+          console.error(err);
+          showToast("Gagal membaca file Excel. Pastikan format .xlsx / .xls valid.", "error");
+        }
+        event.target.value = "";
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // Download Template Excel Contoh
+    function downloadExcelTemplate() {
+      const templateRows = [
+        {
+          "NISN": "0081112233",
+          "Nama Lengkap": "Contoh Nama Siswa",
+          "Kelas": "X TJKT 1",
+          "NIK": "3201220101080001",
+          "No. KK": "",
+          "Tempat Lahir": "Bogor",
+          "Tanggal Lahir": "2008-01-01",
+          "No. HP Siswa": "",
+          "Nama Ibu Kandung": "",
+          "Alamat Lengkap": "Desa Batujajar, Kec. Cigudeg"
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(templateRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Template_Data_Siswa");
+      XLSX.writeFile(wb, "Template_Database_Siswa_SMK.xlsx");
+    }
+
+    // Export Database Terbaru ke MS Excel (.xlsx)
+    function exportDatabaseToExcel() {
+      if (studentDB.length === 0) {
+        showToast("Tidak ada data untuk diunduh.", "error");
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(studentDB);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Data_Siswa_Terupdate");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Database_Siswa_SMKS_Siliwangi_Mandiri_${dateStr}.xlsx`);
+      showToast("File MS Excel terbaru berhasil diunduh!", "success");
+    }
+
+    function resetToSampleData() {
+      if (confirm("Kembalikan database ke data contoh awal? Data saat ini akan diganti.")) {
+        studentDB = [...SAMPLE_DATA];
+        saveDatabase();
+        showToast("Database berhasil direset ke data contoh.", "info");
+      }
+    }
+
+    function saveWebhookUrl() {
+      const url = document.getElementById("webhook-url-input").value.trim();
+      localStorage.setItem(WEBHOOK_KEY, url);
+      showToast(url ? "URL Webhook tersimpan!" : "URL Webhook dihapus.", "success");
+    }
+
+    // Render Tabel Pratinjau Admin
+    function renderAdminTable() {
+      const thead = document.getElementById("admin-table-head");
+      const tbody = document.getElementById("admin-table-body");
+      const filterText = (document.getElementById("admin-table-filter").value || "").toLowerCase();
+
+      if (studentDB.length === 0) {
+        thead.innerHTML = "";
+        tbody.innerHTML = `<tr><td class="p-6 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
+        return;
+      }
+
+      const headers = Object.keys(studentDB[0]);
+      thead.innerHTML = `
+        <tr>
+          <th class="px-4 py-3">No</th>
+          <th class="px-4 py-3">Status</th>
+          ${headers.map(h => `<th class="px-4 py-3 whitespace-nowrap">${escapeHtml(h)}</th>`).join("")}
+        </tr>
+      `;
+
+      const filtered = studentDB.filter(row =>
+        Object.values(row).some(val => String(val).toLowerCase().includes(filterText))
+      );
+
+      tbody.innerHTML = filtered.map((row, idx) => {
+        const emptyCount = countEmptyFields(row);
+        const statusBadge = emptyCount === 0
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 whitespace-nowrap">Lengkap</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 whitespace-nowrap">Kurang ${emptyCount}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 text-slate-400">${idx + 1}</td>
+            <td class="px-4 py-2.5">${statusBadge}</td>
+            ${headers.map(h => {
+              const val = row[h];
+              const empty = isCellEmpty(val);
+              return `<td class="px-4 py-2.5 whitespace-nowrap ${empty ? "bg-amber-50/60 text-amber-600 italic" : "text-slate-700"}">
+                ${empty ? "(Kosong)" : escapeHtml(String(val))}
+              </td>`;
+            }).join("")}
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
